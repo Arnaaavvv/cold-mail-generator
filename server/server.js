@@ -1,9 +1,9 @@
-const dns = require('node:dns');
+// const dns = require('node:dns');
 
-dns.setServers([
-    '8.8.8.8',
-    '1.1.1.1'
-]);
+// dns.setServers([
+//     '8.8.8.8',
+//     '1.1.1.1'
+// ]);
 
 const express = require('express');
 require('dotenv').config();
