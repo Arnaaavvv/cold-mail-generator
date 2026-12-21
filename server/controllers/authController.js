@@ -1,8 +1,10 @@
 const User = require('../models/user');
+const jwt = require('jsonwebtoken');
 const sendEmail = require('../utils/sendEmail.js');
 
-const generateAuthToken = function() {
-    
+const generateAuthToken = function(id) {
+    const token = jwt.sign({ id }, process.env.JWT_SECRET, {expiresIn: '24h'});
+    return token;
 }
 
 exports.registerUser = async (req,res,next) => {
@@ -86,7 +88,7 @@ exports.verifyOtp = async (req,res) => {
 
         user.isVerified = true;
         await user.save();
-        const token = user.generateAuthToken();
+        const token = generateAuthToken(user._id);
         return res.status(200).json({token, message: "User verified successfully"});
 
     } catch(error) {
@@ -120,6 +122,7 @@ exports.login = async (req,res) => {
             return res.status(400).json({message: "Invalid email or password"});
         }
 
+        const token = generateAuthToken(user._id);
         return res.status(200).json({message: "Login successful", user: {
             username: user.username,
             email: user.email
