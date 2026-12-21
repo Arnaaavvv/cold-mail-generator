@@ -12,7 +12,8 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true,
-        minlength: 6
+        minlength: 6,
+        select: false
     },
 
     username: {
@@ -22,11 +23,13 @@ const userSchema = new mongoose.Schema({
 
     isVerified: {
         type: Boolean,
-        default: false
+        default: false,
+        select: false
     },
 
     otp: {
         type: String,
+        select: false
     },
 
     otpExpiry: {
@@ -36,12 +39,11 @@ const userSchema = new mongoose.Schema({
 
 userSchema.pre('save', async function(next) {
     if(!this.isModified('password')) {
-        return next();
+        return;
     }
 
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
-    next();
 })
 
 userSchema.methods.comparePassword = async function(candidatePassword) {

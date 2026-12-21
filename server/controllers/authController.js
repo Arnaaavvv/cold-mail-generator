@@ -1,7 +1,11 @@
 const User = require('../models/user');
 const sendEmail = require('../utils/sendEmail.js');
 
-exports.registerUser = async (req,res) => {
+const generateAuthToken = function() {
+    
+}
+
+exports.registerUser = async (req,res,next) => {
     try {
         const {username, email, password} = req.body;
 
@@ -26,21 +30,102 @@ exports.registerUser = async (req,res) => {
         const otp = Math.floor(100000 + Math.random()*900000).toString();
         const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); 
 
-        const User = await User.create({username, email, password});
-        res.status(201).json({message: "User registered successfully", user: User});
+        const newUser = await User.create({
+            username, 
+            email, 
+            password,
+            otp,
+            otpExpiry
+        });
+
+        res.status(201).json({message: "User registered successfully", user: {
+            username: newUser.username,
+            email: newUser.email
+        }});
 
         //OTP 
         try  {
-            await sendOTP({
+            await sendEmail({
                 to: email,
                 subject: "Your OTP code for verification",
                 text: `Your OTP code is ${otp}. It will expire in 10 minutes.`
             })
         } catch(error) {
             console.log({message: "Error sending OTP", error: error.message});
+            
         }
         
     } catch(error) {
-        res.status(500).json({message: "Error registering user", error: error.message});
+        res.status(500).json({
+            message: "Error registering user", 
+            error: error.message
+        });
+    }
+}
+
+exports.verifyOtp = async (req,res) => {
+    try {
+        const {email, otp} = req.body;
+        if(!email || !otp) {
+            return res.status(400).json({message: "Please provide email and OTP"});
+        }
+
+        const user = await User.findOne({email}).select('+otp +otpExpiry');
+        if(!user) {
+            return res.status(400).json({message: "User not found"});
+        }
+        if(user.isVerified) {
+            return res.status(400).json({message: "User already verified"});
+        }
+        if(user.otp !== otp) {
+            return res.status(400).json({message: "Invalid OTP"});
+        }
+        if(user.otpExpiry < Date.now()) {
+            return res.status(400).json({message: "OTP has expired"});
+        }
+
+        user.isVerified = true;
+        await user.save();
+        const token = user.generateAuthToken();
+        return res.status(200).json({token, message: "User verified successfully"});
+
+    } catch(error) {
+        return res.status(500).json({
+            message: "Error verifying OTP", 
+            error: error.message
+        });
+    }
+}
+
+exports.login = async (req,res) => {
+    try {
+        const {email, password} = req.body;
+        if(!email || !password) {
+            return res.status(400).json({message: "Please provide email and password"});
+        }
+
+        const user = await User.findOne({email}).select('+password +isVerified');
+
+        if(!user) {
+            return res.status(400).json({message: "User not found"});
+        }
+
+        if(!user.isVerified) {
+            return res.status(400).json({message: "Please verify your email before logging in"});
+        }
+
+        const isMatch = await user.comparePassword(password);
+
+        if(!isMatch) {
+            return res.status(400).json({message: "Invalid email or password"});
+        }
+
+        return res.status(200).json({message: "Login successful", user: {
+            username: user.username,
+            email: user.email
+        }});
+ 
+    } catch(error) {
+        return res.status(500).json({message: "Error logging in", error: error.message});
     }
 }
