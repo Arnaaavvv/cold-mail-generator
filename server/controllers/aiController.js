@@ -76,7 +76,7 @@ exports.generateEmail = async (req, res) => {
 
 exports.getHistory = async (req,res) => {
     try {
-        const history = await EmailHistory.find({user:req.user._id}).sort({createdAt:-1});
+        const history = await EmailHistory.find({userId:req.user._id}).sort({createdAt:-1});
         res.status(200).json(history);
     } catch(error) {
         res.status(500).json({message:'Failed to fetch history',error:error.message});
