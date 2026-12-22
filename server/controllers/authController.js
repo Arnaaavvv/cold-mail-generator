@@ -123,7 +123,7 @@ exports.login = async (req,res) => {
         }
 
         const token = generateAuthToken(user._id);
-        return res.status(200).json({message: "Login successful", user: {
+        return res.status(200).json({token, message: "Login successful", user: {
             username: user.username,
             email: user.email
         }});
