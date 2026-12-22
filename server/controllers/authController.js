@@ -2,6 +2,8 @@ const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const sendEmail = require('../utils/sendEmail.js');
 
+const MAX_OTP_ATTEMPTS = 5;
+
 const generateAuthToken = function(id) {
     const token = jwt.sign({ id }, process.env.JWT_SECRET, {expiresIn: '24h'});
     return token;
@@ -78,6 +80,14 @@ exports.verifyOtp = async (req,res) => {
         }
         if(user.isVerified) {
             return res.status(400).json({message: "User already verified"});
+        }
+        // Check and count in one write, so parallel guesses can't slip past the cap
+        const attempt = await User.updateOne(
+            { _id: user._id, otpAttempts: { $not: { $gte: MAX_OTP_ATTEMPTS } } },
+            { $inc: { otpAttempts: 1 } }
+        );
+        if(!attempt.modifiedCount) {
+            return res.status(429).json({message: "Too many incorrect attempts. Please request a new OTP"});
         }
         if(user.otp !== otp) {
             return res.status(400).json({message: "Invalid OTP"});
