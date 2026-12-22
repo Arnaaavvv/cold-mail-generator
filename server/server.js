@@ -11,12 +11,21 @@ connectDB();
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
+app.use((req, res, next) => {
+    req.body ??= {};
+    next();
+});
 
 
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
 
 app.use((err, req, res, next) => {
+    // The body parsers mark the client's mistakes with a 4xx status
+    if(err.status >= 400 && err.status < 500) {
+        const message = err.type === 'entity.parse.failed' ? "Request body is not valid JSON" : "Invalid request";
+        return res.status(err.status).json({message});
+    }
     console.error(err.stack);
     res.status(500).json({message: "Internal Server Error"});
 })

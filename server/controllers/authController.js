@@ -7,7 +7,6 @@ const MAX_OTP_ATTEMPTS = 5;
 const OTP_LIFETIME_MS = 10 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
 
-// Objects such as {"$ne": null} would otherwise reach MongoDB as query operators
 const isText = (value) => typeof value === 'string' && value !== '';
 
 const generateAuthToken = function(id) {
@@ -20,7 +19,6 @@ const createOtp = () => ({
     otpExpiry: new Date(Date.now() + OTP_LIFETIME_MS)
 });
 
-// Resolves to false instead of throwing, so callers can tell the user the mail didn't go out
 const sendOtp = async (email, otp) => {
     try {
         await sendEmail({
@@ -40,21 +38,21 @@ exports.registerUser = async (req,res,next) => {
         const {username, email, password} = req.body;
 
         if(![username, email, password].every(isText)) {
-            return res.status(400).json({messagge: "Please provide all required fields"});
+            return res.status(400).json({message: "Please provide all required fields"});
         }
 
         if(password.length < 6) {
-            return res.status(400).json({messagge: "Password must be at least 6 characters"});
+            return res.status(400).json({message: "Password must be at least 6 characters"});
         }
 
         if(!/\S+@\S+\.\S+/.test(email)) {
-            return res.status(400).json({messagge: "Please provide a valid email"});
+            return res.status(400).json({message: "Please provide a valid email"});
         }
 
         const existingUser = await User.findOne({email});
 
         if(existingUser) {
-            return res.status(400).json({messagge: "Email already exists"});
+            return res.status(400).json({message: "Email already exists"});
         }
 
         const {otp, otpExpiry} = createOtp();
@@ -81,10 +79,8 @@ exports.registerUser = async (req,res,next) => {
         });
 
     } catch(error) {
-        res.status(500).json({
-            message: "Error registering user", 
-            error: error.message
-        });
+        console.error("Error registering user:", error);
+        return res.status(500).json({message: "Error registering user"});
     }
 }
 
@@ -119,7 +115,8 @@ exports.resendOtp = async (req,res) => {
         return res.status(200).json({message: "A new OTP has been sent"});
 
     } catch(error) {
-        return res.status(500).json({message: "Error resending OTP", error: error.message});
+        console.error("Error resending OTP:", error);
+        return res.status(500).json({message: "Error resending OTP"});
     }
 }
 
@@ -158,10 +155,8 @@ exports.verifyOtp = async (req,res) => {
         return res.status(200).json({token, message: "User verified successfully"});
 
     } catch(error) {
-        return res.status(500).json({
-            message: "Error verifying OTP", 
-            error: error.message
-        });
+        console.error("Error verifying OTP:", error);
+        return res.status(500).json({message: "Error verifying OTP"});
     }
 }
 
@@ -195,6 +190,7 @@ exports.login = async (req,res) => {
         }});
  
     } catch(error) {
-        return res.status(500).json({message: "Error logging in", error: error.message});
+        console.error("Error logging in:", error);
+        return res.status(500).json({message: "Error logging in"});
     }
 }
