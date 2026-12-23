@@ -28,6 +28,7 @@ button:disabled { opacity: .5; cursor: default; }
 .button:hover:not(:disabled) { translate: 2px 2px; box-shadow: 2px 2px 0 var(--gold); }
 .button.small { padding: .35rem .9rem; }
 .link { padding: 0; color: var(--teal); text-decoration: underline; }
+.auth > .link { display: block; margin-top: 1.75rem; }
 
 form { display: grid; gap: 1rem; justify-items: start; }
 label, .row { width: 100%; }

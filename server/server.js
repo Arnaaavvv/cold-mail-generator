@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 require('dotenv').config();
 
 const connectDB = require('./config/db');
@@ -10,6 +11,9 @@ const PORT = process.env.PORT || 3000;
 connectDB();
 
 const app = express();
+app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 0));
+app.set('trust proxy', 1);
+app.use(cors({origin: process.env.CLIENT_URL || false}));
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 app.use((req, res, next) => {
