@@ -56,4 +56,4 @@ You'll need Node.js, a MongoDB database, a [Groq](https://console.groq.com) API 
 
 ---
 
-*The hardest part of a cold email is starting it. Consider that part done.* :)
+*The hardest part of a cold email is starting it, consider it done.* 
