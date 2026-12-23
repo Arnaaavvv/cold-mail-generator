@@ -11,11 +11,11 @@ export default function Header() {
         {user ? (
           <>
             <Link to="/app">Desk</Link>
-            <button className="link" onClick={logout}>Log out</button>
+            <button className="button small" onClick={logout}>Log out</button>
           </>
         ) : (
           <>
-            <Link to="/login">Log in</Link>
+            <Link to="/login" className="button small">Log in</Link>
             <Link to="/signup" className="button small">Sign up</Link>
           </>
         )}
