@@ -11,6 +11,7 @@ export default function Header() {
         {user ? (
           <>
             <Link to="/app">Desk</Link>
+            <Link to="/profile">Profile</Link>
             <button className="button small" onClick={logout}>Log out</button>
           </>
         ) : (

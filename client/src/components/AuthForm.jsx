@@ -22,9 +22,10 @@ export default function AuthForm({ title, note, fields, action, onSubmit, childr
       <h1>{title}</h1>
       <p className="muted">{note}</p>
       <form onSubmit={submit}>
-        {fields.map(({ label, ...input }) => (
-          <label key={input.name}>{label}<input required {...input} /></label>
-        ))}
+        {fields.map(({ label, ...input }) => {
+          const Field = input.rows ? 'textarea' : 'input'
+          return <label key={input.name}>{label}<Field required {...input} /></label>
+        })}
         <button className="button" disabled={busy}>{busy ? 'One moment…' : action}</button>
       </form>
       {children}
